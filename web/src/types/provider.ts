@@ -17,3 +17,10 @@ export interface PaginatedProviders {
   limit: number
   total: number
 }
+
+export interface ProviderFilters {
+  provinces: string[]
+  languages: string[]
+}
+
+export type ProviderInput = Omit<Provider, 'id'>

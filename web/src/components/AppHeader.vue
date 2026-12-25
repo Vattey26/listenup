@@ -73,6 +73,7 @@ function logout() {
           to="/volunteer"
           >Queue</RouterLink
         >
+        <RouterLink v-if="auth.user?.role === 'ADMIN'" class="nl" to="/admin">Admin</RouterLink>
       </nav>
 
       <span class="sp"></span>

@@ -82,22 +82,33 @@ describe('ConversationsService', () => {
       volunteerId: volunteer1.id,
     });
 
-    await expect(service.findOne(10, member2)).rejects.toThrow(ForbiddenException);
-    await expect(service.getMessages(10, member2, {})).rejects.toThrow(ForbiddenException);
+    await expect(service.findOne(10, member2)).rejects.toThrow(
+      ForbiddenException,
+    );
+    await expect(service.getMessages(10, member2, {})).rejects.toThrow(
+      ForbiddenException,
+    );
   });
 
   it('blocks unapproved volunteers from listing or accepting conversations', async () => {
-    expect(() => service.findAll(unapprovedVolunteer, { status: 'WAITING' })).toThrow(
+    expect(() =>
+      service.findAll(unapprovedVolunteer, { status: 'WAITING' }),
+    ).toThrow(ForbiddenException);
+    await expect(service.accept(10, unapprovedVolunteer)).rejects.toThrow(
       ForbiddenException,
     );
-    await expect(service.accept(10, unapprovedVolunteer)).rejects.toThrow(ForbiddenException);
   });
 
   it('rejects concurrent accept when conversation is no longer WAITING', async () => {
-    prisma.conversation.findUnique.mockResolvedValue({ id: 10, status: 'WAITING' });
+    prisma.conversation.findUnique.mockResolvedValue({
+      id: 10,
+      status: 'WAITING',
+    });
     prisma.conversation.updateMany.mockResolvedValue({ count: 0 });
 
-    await expect(service.accept(10, volunteer1)).rejects.toThrow(ConflictException);
+    await expect(service.accept(10, volunteer1)).rejects.toThrow(
+      ConflictException,
+    );
   });
 
   it('rejects sending a message to a non-ACTIVE conversation', async () => {
@@ -114,9 +125,82 @@ describe('ConversationsService', () => {
   });
 
   it('prevents a member from creating a second open conversation', async () => {
-    prisma.conversation.findFirst.mockResolvedValue({ id: 10, status: 'WAITING' });
+    prisma.conversation.findFirst.mockResolvedValue({
+      id: 10,
+      status: 'WAITING',
+    });
 
     await expect(service.create(member1)).rejects.toThrow(ConflictException);
+  });
+
+  it('lets a participant report a conversation and lists report metadata without messages', async () => {
+    prisma.conversation.findUnique
+      .mockResolvedValueOnce({
+        id: 10,
+        status: 'ACTIVE',
+        memberId: member1.id,
+        volunteerId: volunteer1.id,
+        reportedAt: null,
+      })
+      .mockResolvedValueOnce({
+        id: 10,
+        status: 'ACTIVE',
+        reportedAt: new Date(),
+        reportReason: 'Inappropriate messages',
+      });
+    prisma.conversation.updateMany.mockResolvedValue({ count: 1 });
+
+    await service.report(10, member1, { reason: 'Inappropriate messages' });
+    expect(prisma.conversation.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 10, reportedAt: null },
+        data: expect.objectContaining({
+          reportReason: 'Inappropriate messages',
+        }),
+      }),
+    );
+    expect(prisma.conversation.findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 10 },
+        select: expect.not.objectContaining({ messages: expect.anything() }),
+      }),
+    );
+
+    await service.findReports();
+    expect(prisma.conversation.findMany).toHaveBeenCalledWith({
+      where: { reportedAt: { not: null } },
+      select: expect.not.objectContaining({ messages: expect.anything() }),
+      orderBy: { reportedAt: 'desc' },
+    });
+  });
+
+  it('prevents a non-participant from reporting a conversation', async () => {
+    prisma.conversation.findUnique.mockResolvedValue({
+      id: 10,
+      status: 'ACTIVE',
+      memberId: member1.id,
+      volunteerId: volunteer1.id,
+      reportedAt: null,
+    });
+
+    await expect(
+      service.report(10, member2, { reason: 'Inappropriate messages' }),
+    ).rejects.toThrow(ForbiddenException);
+  });
+
+  it('rejects a second report if another participant already reported', async () => {
+    prisma.conversation.findUnique.mockResolvedValue({
+      id: 10,
+      status: 'ACTIVE',
+      memberId: member1.id,
+      volunteerId: volunteer1.id,
+      reportedAt: null,
+    });
+    prisma.conversation.updateMany.mockResolvedValue({ count: 0 });
+
+    await expect(
+      service.report(10, member1, { reason: 'Inappropriate messages' }),
+    ).rejects.toThrow(ConflictException);
   });
 
   it('sets senderId from authenticated participant when sending a message', async () => {

@@ -736,7 +736,9 @@ label {
   padding: 0 12px;
   gap: 12px;
 }
-.hg .lg .hd .ddb .nl .ur, .hd .btn, .hd .pf {
+.hg .lg .hd .ddb .nl .ur,
+.hd .btn,
+.hd .pf {
   white-space: nowrap;
 }
 .nv {
@@ -754,7 +756,8 @@ label {
   transform: rotate(45deg);
   margin: -4px 0 0 6px;
 }
-.dd:horver .ddb::after, .dd:focus-within .ddb::after {
+.dd:hover .ddb::after,
+.dd:focus-within .ddb::after {
   transform: rotate(-135deg);
   margin-top: 4px;
 }
@@ -770,7 +773,8 @@ label {
   min-height: 44px;
   font-weight: 600;
 }
-.pf:hover, .pf:focus-visible {
+.pf:hover,
+.pf:focus-visible {
   background: var(--mint);
   border-color: var(--tl);
 }
@@ -804,5 +808,93 @@ label {
   }
   .pf .un {
     display: none;
+  }
+}
+
+/* pagination & admin UI */
+.res-meta {
+  color: var(--mut);
+  font-size: 14px;
+  margin: 0 0 16px;
+}
+.pg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 28px;
+  font-weight: 600;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.tab {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 10px 18px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.tab:hover {
+  background: var(--mint);
+}
+.tab.active {
+  background: var(--tl);
+  border-color: var(--tl);
+  color: #fff;
+}
+.adm-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.adm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.report-reason {
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border-left: 3px solid var(--red);
+  background: #fbeae8;
+  border-radius: 0 8px 8px 0;
+}
+.bd.off {
+  background: var(--sun);
+  color: var(--ink);
+}
+.bd.warn {
+  background: #fbeae8;
+  color: var(--red);
+}
+.btn.d {
+  background: #fff;
+  color: var(--red);
+  border: 1.5px solid var(--red);
+}
+.btn.d:hover {
+  background: #fbeae8;
+}
+.fld-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 720px) {
+  .fld-grid {
+    grid-template-columns: 1fr;
   }
 }

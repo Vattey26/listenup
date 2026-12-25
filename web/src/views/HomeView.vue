@@ -72,11 +72,11 @@ import { RouterLink } from 'vue-router'
           ><h3>Free services</h3>
           <span>Browse &#8594;</span></RouterLink
         >
-        <RouterLink class="tp" to="/providers" style="background: var(--mint)"
+        <RouterLink class="tp" to="/providers?delivery=ONLINE" style="background: var(--mint)"
           ><h3>Online sessions</h3>
           <span>Browse &#8594;</span></RouterLink
         >
-        <RouterLink class="tp" to="/providers" style="background: var(--sun)"
+        <RouterLink class="tp" to="/providers?type=THERAPIST" style="background: var(--sun)"
           ><h3>Therapists</h3>
           <span>Browse &#8594;</span></RouterLink
         >

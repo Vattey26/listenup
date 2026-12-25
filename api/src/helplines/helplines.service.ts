@@ -15,6 +15,12 @@ export class HelplinesService {
     });
   }
 
+  findAllForAdmin() {
+    return this.prisma.helpline.findMany({
+      orderBy: [{ priority: 'asc' }, { id: 'asc' }],
+    });
+  }
+
   async findOne(id: number) {
     const found = await this.prisma.helpline.findFirst({
       where: { id, active: true },

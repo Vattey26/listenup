@@ -5,5 +5,8 @@ export interface Helpline {
   hours: string
   languages: string[]
   priority: number
+  active?: boolean
   lastVerified: string
 }
+
+export type HelplineInput = Omit<Helpline, 'id'>

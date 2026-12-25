@@ -9,6 +9,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateMessageDto } from './dto/create-message.dto.js';
 import { QueryConversationsDto } from './dto/query-conversations.dto.js';
 import { QueryMessagesDto } from './dto/query-messages.dto.js';
+import { ReportConversationDto } from './dto/report-conversation.dto.js';
 
 const CONVERSATION_INCLUDE = {
   member: { select: { id: true, username: true } },
@@ -86,6 +87,21 @@ export class ConversationsService {
     });
   }
 
+  findReports() {
+    return this.prisma.conversation.findMany({
+      where: { reportedAt: { not: null } },
+      select: {
+        id: true,
+        status: true,
+        reportedAt: true,
+        reportReason: true,
+        member: { select: { id: true, username: true } },
+        volunteer: { select: { id: true, username: true } },
+      },
+      orderBy: { reportedAt: 'desc' },
+    });
+  }
+
   async findOne(id: number, user: SafeUser) {
     return this.loadAsParticipant(id, user);
   }
@@ -136,6 +152,38 @@ export class ConversationsService {
         closedAt: new Date(),
       },
       include: CONVERSATION_INCLUDE,
+    });
+  }
+
+  async report(id: number, user: SafeUser, dto: ReportConversationDto) {
+    const conversation = await this.loadAsParticipant(id, user);
+    if (conversation.reportedAt) {
+      throw new ConflictException(
+        'This conversation has already been reported',
+      );
+    }
+
+    const result = await this.prisma.conversation.updateMany({
+      where: { id, reportedAt: null },
+      data: {
+        reportedAt: new Date(),
+        reportReason: dto.reason,
+      },
+    });
+    if (result.count === 0) {
+      throw new ConflictException(
+        'This conversation has already been reported',
+      );
+    }
+
+    return this.prisma.conversation.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        status: true,
+        reportedAt: true,
+        reportReason: true,
+      },
     });
   }
 

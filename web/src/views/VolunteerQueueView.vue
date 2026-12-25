@@ -57,6 +57,12 @@ onBeforeUnmount(() => {
 <template>
   <div class="w page narrow">
     <h1>Waiting requests</h1>
+    <div class="note" style="margin-bottom: 20px">
+      <strong>Volunteer guide:</strong>
+      <p style="margin: 6px 0 0">
+        Listen without giving diagnosis or advice. Do not share personal contact details. Point members to the Urgent help page if they may be in danger.
+      </p>
+    </div>
     <p v-if="actionError" class="err" role="alert" style="margin-bottom: 16px">{{ actionError }}</p>
 
     <template v-if="active.length > 0">

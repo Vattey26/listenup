@@ -12,6 +12,7 @@ import ChatRoomView from '@/views/ChatRoomView.vue'
 import VolunteerQueueView from '@/views/VolunteerQueueView.vue'
 import ChatWaiting from '@/views/ChatWaiting.vue'
 import ProfileView from '@/views/ProfileView.vue'
+import AdminView from '@/views/AdminView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -71,6 +72,12 @@ const router = createRouter({
       name: 'volunteer-queue',
       component: VolunteerQueueView,
       meta: { requiresAuth: true, roles: ['VOLUNTEER'], requiresApproved: true },
+    },
+    {
+      path: '/admin',
+      name: 'admin',
+      component: AdminView,
+      meta: { requiresAuth: true, roles: ['ADMIN'] },
     },
     {
       path: '/:pathMatch(.*)*',

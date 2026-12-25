@@ -43,7 +43,7 @@ ListenUp brings the two together. It lets a member talk to a volunteer in writin
 1. Let a teenager start a written conversation with an approved volunteer within a few taps and without giving a real name or email.
 2. Let anyone find a therapy or support provider by province, language, price (free to paid) and online or in-person delivery.
 3. Keep real emergency help one tap away on every screen, even without logging in.
-4. Keep conversations private, and let an admin step in only after a conversation has been reported.
+4. Keep messages private to chat participants while allowing admins to review report metadata and manage accounts.
 
 ### What ListenUp is not
 
@@ -57,7 +57,7 @@ ListenUp is a course prototype. It is not a crisis service, it does not replace 
 |Visitor|Anyone without an account|Browses the provider listing and opens the immediate help page|Chat, or see any conversation|
 |Member|A teenager with an account (username and password only)|Requests a chat, messages a volunteer, ends or reports a chat, sees their own past chats|See anyone else's conversations or any admin page|
 |Volunteer|An adult approved by the admin|Sees waiting requests, accepts one, chats, ends or reports a chat|Accept chats before approval, or see conversations that are not their own|
-|Admin|The person who runs and moderates the service|Approves volunteers, manages providers, helplines and users, reads reported conversations|Read a conversation that has not been reported|
+|Admin|The person who runs and moderates the service|Approves volunteers, manages providers, helplines and users, reviews report metadata|Read conversation messages or transcripts|
 
 ### Example users (fictional)
 
@@ -76,7 +76,7 @@ ListenUp is a course prototype. It is not a crisis service, it does not replace 
 6. As a member or volunteer, I want to end a chat or report it so that I stay in control and the admin can step in. Accepted when: either side can close a chat; a report needs a reason; closed chats accept no new messages; a report marks the conversation for the admin
 7. As a volunteer, I want to see waiting requests and accept one so that I can help someone. Accepted when: only approved volunteers can accept; two volunteers cannot accept the same request (409); I can read only my own conversations (another volunteer's returns 403)
 8. As an admin, I want to approve volunteers and manage providers and helplines so that the content is trustworthy. Accepted when: only an admin can do this; unapproved volunteers cannot accept chats; providers can be marked verified; helplines show their last-verified date
-9. As an admin, I want to review reported conversations and deactivate users so that harmful behaviour is stopped. Accepted when: I can open a conversation only if it was reported (otherwise 403); deactivated users cannot log in
+9. As an admin, I want to review reports and deactivate users so that harmful behaviour is stopped. Accepted when: I can see the report reason and participant details without reading the transcript; deactivated users cannot log in
 10. As a member, I want a private journal so that I can write down my thoughts. Accepted when: only I can read my entries; volunteers and admins cannot
 
 ---
@@ -90,11 +90,11 @@ Must have: story 1, 2, 3, 4, 5, 6, 7, 8, 9 Nice to have: story 10
 |2|Search the therapy and support listing|Must have|M2 (week 7)|
 |3|Immediate help page and Urgent help button|Must have|M2 (week 7)|
 |4|Request a chat and wait for a volunteer|Must have|M4 (week 12)|
-|5|Live messages over WebSocket (stretch feature)|Must have|M4 (week 12)|
+|5|Written messages using REST polling|Must have|M4 (week 12)|
 |6|End a chat or report it|Must have|M4 (week 12)|
 |7|Volunteer queue and accepting a chat|Must have|M4 (week 12)|
 |8|Admin approves volunteers and manages content|Must have|M3 (week 9)|
-|9|Admin reviews reported conversations|Must have|M4 (week 12)|
+|9|Admin reviews report metadata without reading chat transcripts|Must have|M4 (week 12)|
 |10|Private journal|Nice to have|After M4, only if time allows|
 
 **Which story was cut, and why.** Story 10 is cut from the MVP because it needs a sixth entity and is a separate product from chat and listing. An anonymous post wall was considered and dropped earlier for the same reason, and because public posts would need constant moderation.
@@ -122,13 +122,13 @@ Must have: story 1, 2, 3, 4, 5, 6, 7, 8, 9 Nice to have: story 10
 - Usernames are unique. No email, phone number or real name is stored for members.
 - Passwords are stored only as hashes.
 - Timestamps are stored in UTC.
-- A conversation is readable only by its two participants, and by the admin after it has been reported.
+- Conversation messages are readable only by the two participants. Admin report views contain metadata only, never message bodies.
 - The seed script creates one admin, two volunteers (one approved, one pending), three members, several providers and a few conversations, all fictional. Helpline records in the seed use obviously fake placeholder numbers. Real numbers are entered by the admin from the organisations' official pages.
 
 ---
 ## Stretch feature
 
-Real-time update (WebSockets). What it does in this app: chat messages and the volunteer's waiting queue update live through a NestJS WebSocket gateway, so a message reaches the other person within about 2 seconds without refreshing. The plain REST chat is built first, so the real-time part is added on top. If the connection drops, the client reconnects and falls back to polling every 5 seconds.
+Provider search filters and pagination. Visitors can combine name, province, language, provider type, free-only, and delivery filters; results are restricted to verified providers and paginated at 10 per page. Chat messages and queue updates use REST polling every five seconds, as agreed for this prototype; WebSockets are not part of this milestone.
 
 ---
 ## Safety, privacy and ethics
@@ -136,7 +136,7 @@ Real-time update (WebSockets). What it does in this app: chat messages and the v
 - **No diagnosis or advice.** There are no quizzes, scores or symptom checkers. The app says that only a licensed professional can diagnose.
 - **Real help first.** The Urgent help button is on every screen and works without login. The chat room has it too, and the waiting screen shows it while a member waits for a volunteer.
 - **Volunteer rules.** A short volunteer guide states the rules: no advice, no sharing of contact details, and pointing members to the helplines. Volunteers are approved by the admin.
-- **Privacy by design.** Members give no email, phone number or real name. Admin reads of reported conversations are written to the server log.
+- **Privacy by design.** Members give no email, phone number or real name. Only chat participants can read messages; admins see report metadata only.
 - **Honest limits.** The app never claims to monitor chats. Because it is a prototype, it is not promoted to real users.
 - **Fake data only.** Demonstrations, tests and the seed script use fictional people and placeholder helpline numbers.
 
@@ -149,7 +149,7 @@ Real-time update (WebSockets). What it does in this app: chat messages and the v
 |M1 Frontend prototype|5|Wireframes, Vue app with at least 4 routes including a provider detail page, form validation, Pinia store, mock API, loading, empty and error states|
 |M2 Backend API|7|API contract and ERD, NestJS modules, Prisma schema, migrations, seed script, CRUD for users, providers and helplines|
 |M3 Integrated app|9|Real API in the frontend, login, roles and guards, volunteer approval, route guards, security checklist, demo|
-|M4 Feature complete|12|Conversation and message modules, WebSocket chat, report flow, unit and e2e tests, Swagger|
+|M4 Feature complete|12|Conversation and message modules, REST polling chat, report flow, provider-search stretch feature, unit and e2e tests, Swagger|
 |M5 Deployed|14|Dockerfiles, docker compose, CI, README, deployment with the prototype label|
 |Final|16|Presentation and code defence (code frozen at the end of week 15)|
 
@@ -162,7 +162,7 @@ Real-time update (WebSockets). What it does in this app: chat messages and the v
 |Crisis messages appear in a chat|The app never claims to monitor chats, the volunteer guide points to helplines, and the chat room has the Urgent help button|
 |Misuse by a volunteer or member|Admin approval of volunteers, no contact sharing rule, report button, admin can deactivate users|
 |Scope grows (journal, post wall, articles)|The MVP list is fixed and story 10 stays nice-to-have|
-|WebSocket work takes longer than planned|Build REST chat first, add the gateway second, keep polling as a fallback|
+|REST polling feels less immediate than a live connection|Poll messages and queue state every five seconds as agreed with the lecturer|
 |Deployment problems on the school server|Keep docker compose working locally from the first week|
 
 ---

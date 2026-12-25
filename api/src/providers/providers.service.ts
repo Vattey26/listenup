@@ -67,6 +67,26 @@ export class ProviderService {
     };
   }
 
+  async getFilters() {
+    const rows = await this.prisma.provider.findMany({
+      where: { verified: true },
+      select: { province: true, languages: true },
+    });
+    const provinces = [...new Set(rows.map((r) => r.province))].sort((a, b) =>
+      a.localeCompare(b),
+    );
+    const languages = [
+      ...new Set(rows.flatMap((r) => r.languages)),
+    ].sort((a, b) => a.localeCompare(b));
+    return { provinces, languages };
+  }
+
+  findAllForAdmin() {
+    return this.prisma.provider.findMany({
+      orderBy: { id: 'asc' },
+    });
+  }
+
   async findOne(id: number) {
     const found = await this.prisma.provider.findFirst({
       where: { id, verified: true },

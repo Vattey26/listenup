@@ -7,6 +7,7 @@ import {
   Patch,
   Query,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, Roles } from '../auth/decorators.js';
 import type { SafeUser } from '../common/types.js';
 import { QueryUsersDto } from './dto/query-users.dto.js';
@@ -15,6 +16,8 @@ import { UsersService } from './users.service.js';
 
 @Controller('users')
 @Roles('ADMIN')
+@ApiTags('users')
+@ApiBearerAuth()
 export class UsersController {
   constructor(private readonly users: UsersService) {}
 

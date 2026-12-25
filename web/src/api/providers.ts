@@ -1,5 +1,10 @@
 import { request } from './http'
-import type { PaginatedProviders, Provider } from '../types/provider'
+import type {
+  PaginatedProviders,
+  Provider,
+  ProviderFilters,
+  ProviderInput,
+} from '../types/provider'
 
 export interface ProviderQuery {
   search?: string
@@ -26,4 +31,23 @@ export const getProviders = (query: ProviderQuery = {}) => {
   return request<PaginatedProviders>(`/providers${qs ? `?${qs}` : ''}`)
 }
 
+export const getProviderFilters = () => request<ProviderFilters>('/providers/filters')
+
+export const getManageProviders = () => request<Provider[]>('/providers/manage')
+
 export const getProvider = (id: number) => request<Provider>(`/providers/${id}`)
+
+export const createProvider = (data: ProviderInput) =>
+  request<Provider>('/providers', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+
+export const updateProvider = (id: number, data: Partial<ProviderInput>) =>
+  request<Provider>(`/providers/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  })
+
+export const deleteProvider = (id: number) =>
+  request<void>(`/providers/${id}`, { method: 'DELETE' })

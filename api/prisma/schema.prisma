@@ -52,6 +52,8 @@ model Conversation {
   volunteerId Int?
   createdAt   DateTime           @default(now())
   closedAt    DateTime?
+  reportedAt  DateTime?
+  reportReason String?
 
   member    User      @relation("MemberConversations", fields: [memberId], references: [id])
   volunteer User?     @relation("VolunteerConversations", fields: [volunteerId], references: [id])

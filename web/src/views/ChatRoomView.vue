@@ -5,6 +5,7 @@ import {
   closeConversation,
   getConversation,
   getMessages,
+  reportConversation,
   sendMessage,
 } from '../api/conversations'
 import { useAuthStore } from '../stores/auth'
@@ -19,6 +20,10 @@ const draft = ref('')
 const loading = ref(false)
 const sending = ref(false)
 const closing = ref(false)
+const reporting = ref(false)
+const reportReason = ref('')
+const reportError = ref<string | null>(null)
+const reportSuccess = ref(false)
 const error = ref<string | null>(null)
 const sendError = ref<string | null>(null)
 
@@ -27,6 +32,7 @@ let pollTimer: number | undefined
 const conversationId = computed(() => Number(props.id))
 const isClosed = computed(() => conversation.value?.status === 'CLOSED')
 const isWaiting = computed(() => conversation.value?.status === 'WAITING')
+const isReported = computed(() => Boolean(conversation.value?.reportedAt))
 const canSend = computed(
   () => conversation.value?.status === 'ACTIVE' && draft.value.trim().length > 0 && !sending.value,
 )
@@ -135,9 +141,31 @@ async function onClose() {
   }
 }
 
-watch(() => props.id, () => {
-  void loadInitial()
-})
+async function onReport() {
+  const reason = reportReason.value.trim()
+  if (!reason || reason.length > 500 || !conversation.value || isReported.value) return
+
+  reporting.value = true
+  reportError.value = null
+  reportSuccess.value = false
+  try {
+    const report = await reportConversation(conversationId.value, reason)
+    conversation.value = { ...conversation.value, ...report }
+    reportReason.value = ''
+    reportSuccess.value = true
+  } catch (e) {
+    reportError.value = e instanceof Error ? e.message : 'Could not submit report'
+  } finally {
+    reporting.value = false
+  }
+}
+
+watch(
+  () => props.id,
+  () => {
+    void loadInitial()
+  },
+)
 
 onMounted(() => {
   void loadInitial()
@@ -182,6 +210,10 @@ onBeforeUnmount(stopPolling)
 
       <p v-if="!isClosed">New messages are checked every 5 seconds.</p>
       <p v-if="sendError" class="err" role="alert">{{ sendError }}</p>
+      <p v-if="reportError" class="err" role="alert">{{ reportError }}</p>
+      <p v-if="reportSuccess" class="note" role="status">
+        Report submitted. Admins can review the report details, but cannot read this chat.
+      </p>
 
       <form class="composer" @submit.prevent="onSend">
         <label for="msg" style="display: none">Message</label>
@@ -190,7 +222,9 @@ onBeforeUnmount(stopPolling)
           v-model="draft"
           maxlength="1000"
           :disabled="isClosed || isWaiting || sending"
-          :placeholder="isClosed ? 'Chat ended' : isWaiting ? 'Waiting for volunteer...' : 'Write a message...'"
+          :placeholder="
+            isClosed ? 'Chat ended' : isWaiting ? 'Waiting for volunteer...' : 'Write a message...'
+          "
         />
         <button type="submit" class="btn" :disabled="!canSend">
           {{ sending ? 'Sending...' : 'Send' }}
@@ -202,8 +236,23 @@ onBeforeUnmount(stopPolling)
           {{ closing ? 'Ending...' : 'End chat' }}
         </button>
       </p>
-      <p v-else style="margin-top: 16px">
-        <RouterLink class="btn o s" to="/">Back to home</RouterLink>
+      <form v-if="!isReported" class="cd stack" style="margin-top: 24px" @submit.prevent="onReport">
+        <h2 style="font-size: 20px">Report this chat</h2>
+        <label for="report-reason">Tell us why you are reporting it</label>
+        <textarea
+          id="report-reason"
+          v-model="reportReason"
+          maxlength="500"
+          required
+          rows="3"
+          :disabled="reporting"
+        />
+        <button type="submit" class="btn d s" :disabled="reporting || !reportReason.trim()">
+          {{ reporting ? 'Submitting...' : 'Submit report' }}
+        </button>
+      </form>
+      <p v-if="isReported && !reportSuccess" class="note" style="margin-top: 24px">
+        This chat has been reported.
       </p>
     </template>
   </div>
