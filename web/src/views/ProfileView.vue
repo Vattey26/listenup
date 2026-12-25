@@ -32,7 +32,14 @@ const roleLabel = computed(() => {
         <dt>Account</dt>
         <dd>{{ auth.user.active ? 'Active' : 'Deactivated' }}</dd>
       </dl>
-      <p style="margin-top: 24px"><RouterLink class="btn o s" to="/">Back to home</RouterLink></p>
+      <p v-if="auth.user.role === 'VOLUNTEER' && !auth.user.approved" class="note" style="margin-top: 20px">
+        An admin needs to approve your volunteer account before you can view waiting requests or accept chats.
+      </p>
+      <div class="row" style="margin-top: 24px">
+        <RouterLink v-if="auth.user.role === 'MEMBER'" class="btn s" to="/chat/waiting">Talk to someone</RouterLink>
+        <RouterLink v-if="auth.user.role === 'VOLUNTEER' && auth.user.approved" class="btn s" to="/volunteer">Open queue</RouterLink>
+        <RouterLink class="btn o s" to="/">Back to home</RouterLink>
+      </div>
     </section>
   </div>
 </template>

@@ -1,4 +1,32 @@
 import { request } from './http'
-import type { Conversation } from '@/types/conversation'
+import type { Conversation, Message } from '@/types/conversation'
 
-export const getWaitingConversation = () => request<Conversation[]>('/conversations?status=WAITING')
+export const createConversation = () =>
+  request<Conversation>('/conversations', { method: 'POST' })
+
+export const getConversations = (status?: Conversation['status']) => {
+  const qs = status ? `?status=${encodeURIComponent(status)}` : ''
+  return request<Conversation[]>(`/conversations${qs}`)
+}
+
+export const getWaitingConversation = () => getConversations('WAITING')
+
+export const getConversation = (id: number) =>
+  request<Conversation>(`/conversations/${id}`)
+
+export const acceptConversation = (id: number) =>
+  request<Conversation>(`/conversations/${id}/accept`, { method: 'PATCH' })
+
+export const closeConversation = (id: number) =>
+  request<Conversation>(`/conversations/${id}/close`, { method: 'PATCH' })
+
+export const getMessages = (conversationId: number, afterId?: number) => {
+  const qs = afterId ? `?afterId=${afterId}` : ''
+  return request<Message[]>(`/conversations/${conversationId}/messages${qs}`)
+}
+
+export const sendMessage = (conversationId: number, body: string) =>
+  request<Message>(`/conversations/${conversationId}/messages`, {
+    method: 'POST',
+    body: JSON.stringify({ body }),
+  })

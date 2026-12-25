@@ -35,7 +35,7 @@ function quickExit() {
       <li v-for="h in helplines" :key="h.id" class="cd">
         <h3>{{ h.name }}</h3>
         <p><b>{{ h.phone }}</b></p>
-        <p>{{ h.hours }}, {{ h.languages.join(', ') }}. Last checked {{ h.lastVerified }}.</p>
+        <p>{{ h.hours }}, {{ h.languages.join(', ') }}. Last checked {{ h.lastVerified.slice(0, 10) }}.</p>
       </li>
     </ul>
     <p style="margin-top: 24px">

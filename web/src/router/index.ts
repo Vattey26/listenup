@@ -43,20 +43,15 @@ const router = createRouter({
       component: RegisterView,
     },
     {
+      path: '/login',
+      name: 'login',
+      component: LoginView,
+    },
+    {
       path: '/profile',
       name: 'profile',
       component: ProfileView,
       meta: { requiresAuth: true },
-    },
-    {
-      path: '/:pathMatch(.*)*',
-      name: 'not-found',
-      component: NotFoundView,
-    },
-    {
-      path: '/login',
-      name: 'login',
-      component: LoginView,
     },
     {
       path: '/chat/waiting',
@@ -77,6 +72,11 @@ const router = createRouter({
       component: VolunteerQueueView,
       meta: { requiresAuth: true, roles: ['VOLUNTEER'], requiresApproved: true },
     },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: NotFoundView,
+    },
   ],
   scrollBehavior(to) {
     if (to.hash)
@@ -96,8 +96,10 @@ declare module 'vue-router' {
   }
 }
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   const auth = useAuthStore()
+  await auth.restoreSession()
+
   if (to.meta.requiresAuth && !auth.user) {
     return { name: 'login', query: { redirect: to.fullPath } }
   }
@@ -105,7 +107,7 @@ router.beforeEach((to) => {
     return { name: 'home' }
   }
   if (to.meta.requiresApproved && auth.user && !auth.user.approved) {
-    return { name: 'home' }
+    return { name: 'profile' }
   }
 })
 

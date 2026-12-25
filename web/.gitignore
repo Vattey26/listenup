@@ -1,24 +1,7 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-
-# Dependencies and build output
 node_modules
 dist
-dist-ssr
 coverage
+.env
 *.local
 *.tsbuildinfo
-
-# Secrets
-.env
-
-# Caches and OS files
-.eslintcache
 .DS_Store
-
-# Editor files
-.idea
-*.suo
-*.sw?

@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  MEMBER
+  VOLUNTEER
+  ADMIN
+}
+
+enum ProviderType {
+  THERAPIST
+  CLINIC
+  NGO
+}
+
+enum Delivery {
+  ONLINE
+  IN_PERSON
+  BOTH
+}
+
+enum ConversationStatus {
+  WAITING
+  ACTIVE
+  CLOSED
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  passwordHash String
+  role         Role     @default(MEMBER)
+  approved     Boolean  @default(false)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  memberConversations    Conversation[] @relation("MemberConversations")
+  volunteerConversations Conversation[] @relation("VolunteerConversations")
+  messages               Message[]
+}
+
+model Conversation {
+  id          Int                @id @default(autoincrement())
+  status      ConversationStatus @default(WAITING)
+  memberId    Int
+  volunteerId Int?
+  createdAt   DateTime           @default(now())
+  closedAt    DateTime?
+
+  member    User      @relation("MemberConversations", fields: [memberId], references: [id])
+  volunteer User?     @relation("VolunteerConversations", fields: [volunteerId], references: [id])
+  messages  Message[]
+
+  @@index([status, createdAt])
+  @@index([memberId])
+  @@index([volunteerId])
+}
+
+model Message {
+  id             Int      @id @default(autoincrement())
+  conversationId Int
+  senderId       Int
+  body           String
+  sentAt         DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation(fields: [senderId], references: [id])
+
+  @@index([conversationId, id])
+}
+
+model Provider {
+  id        Int          @id @default(autoincrement())
+  name      String
+  type      ProviderType
+  province  String
+  languages String[]
+  contact   String
+  priceFrom Int
+  priceTo   Int
+  delivery  Delivery
+  verified  Boolean      @default(false)
+
+  @@index([province])
+}
+
+model Helpline {
+  id           Int      @id @default(autoincrement())
+  name         String
+  phone        String
+  hours        String
+  languages    String[]
+  priority     Int
+  active       Boolean  @default(true)
+  lastVerified DateTime @db.Date
+}

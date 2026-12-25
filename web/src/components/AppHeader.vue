@@ -67,7 +67,10 @@ function logout() {
         </div>
 
         <RouterLink class="nl" to="/help">Immediate help</RouterLink>
-        <RouterLink v-if="auth.user?.role === 'VOLUNTEER'" class="nl" to="/volunteer"
+        <RouterLink
+          v-if="auth.user?.role === 'VOLUNTEER' && auth.user.approved"
+          class="nl"
+          to="/volunteer"
           >Queue</RouterLink
         >
       </nav>

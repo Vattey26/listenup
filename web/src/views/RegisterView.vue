@@ -17,7 +17,7 @@ const show = (field: keyof RegisterForm) => (touched[field] || submitted.value) 
 async function onSubmit() {
   submitted.value = true
   if (Object.keys(errors.value).length > 0) return
-  if (await auth.register(form.username)) router.push('/')
+  if (await auth.register(form.username, form.password)) router.push('/')
 }
 </script>
 

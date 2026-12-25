@@ -5,6 +5,7 @@ import { getProviders as fetchProviders } from '../api/providers'
 
 export const useProvidersStore = defineStore('provider', () => {
   const items = ref<Provider[]>([])
+  const total = ref(0)
   const loading = ref(false)
   const error = ref<string | null>(null)
   const search = ref('')
@@ -26,7 +27,9 @@ export const useProvidersStore = defineStore('provider', () => {
     loading.value = true
     error.value = null
     try {
-      items.value = await fetchProviders()
+      const res = await fetchProviders({ limit: 50 })
+      items.value = res.data
+      total.value = res.total
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Something went wrong'
     } finally {
@@ -34,5 +37,5 @@ export const useProvidersStore = defineStore('provider', () => {
     }
   }
 
-  return { items, loading, error, search, province, freeOnly, filtered, provinces, load }
+  return { items, total, loading, error, search, province, freeOnly, filtered, provinces, load }
 })

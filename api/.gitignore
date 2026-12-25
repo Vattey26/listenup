@@ -1,1 +1,6 @@
-Unable to initialize device PRN
+node_modules
+dist
+coverage
+.env
+*.tsbuildinfo
+src/generated

@@ -10,3 +10,10 @@ export interface Provider {
   delivery: 'ONLINE' | 'IN_PERSON' | 'BOTH'
   verified: boolean
 }
+
+export interface PaginatedProviders {
+  data: Provider[]
+  page: number
+  limit: number
+  total: number
+}

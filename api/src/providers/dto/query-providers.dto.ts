@@ -8,12 +8,13 @@ import {
   Max,
   Min,
 } from 'class-validator';
-import { DELIVERIES } from '../entities/provider.entity.js';
+import { DELIVERIES, PROVIDER_TYPES } from '../entities/provider.entity.js';
 
 export class QueryProvidersDto {
   @IsOptional() @IsString() search?: string;
   @IsOptional() @IsString() province?: string;
   @IsOptional() @IsString() language?: string;
+  @IsOptional() @IsIn(PROVIDER_TYPES) type?: (typeof PROVIDER_TYPES)[number];
 
   @IsOptional()
   @Transform(({ value }) =>
